@@ -13,6 +13,8 @@ import {
 import { DarkTheme, Stack, ThemeProvider } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 
+import { AuthProvider, useAuth } from '../lib/AuthProvider';
+
 /**
  * Override tema navigasi root — tanpa ini background bawaan (#F2F2F2 terang)
  * bikin heading di luar card tak terlihat (putih di atas abu terang).
@@ -23,6 +25,27 @@ const navTheme = {
   ...DarkTheme,
   colors: { ...DarkTheme.colors, background: '#18191B', card: '#222325', border: '#34363A' },
 };
+
+function RootNavigator() {
+  const { user, loading } = useAuth();
+
+  if (loading) return null;
+
+  return (
+    <Stack screenOptions={{ headerShown: false }}>
+      <Stack.Protected guard={!user}>
+        <Stack.Screen name="index" />
+        <Stack.Screen name="register" />
+      </Stack.Protected>
+      <Stack.Protected guard={!!user}>
+        <Stack.Screen name="beranda" />
+        <Stack.Screen name="layanan" />
+        <Stack.Screen name="layanan/[id]" />
+        <Stack.Screen name="layanan/[id]/jadwal" />
+      </Stack.Protected>
+    </Stack>
+  );
+}
 
 export default function RootLayout() {
   const [fontsLoaded] = useFonts({
@@ -38,7 +61,9 @@ export default function RootLayout() {
   return (
     <ThemeProvider value={navTheme}>
       <StatusBar style="light" />
-      <Stack screenOptions={{ headerShown: false }} />
+      <AuthProvider>
+        <RootNavigator />
+      </AuthProvider>
     </ThemeProvider>
   );
 }

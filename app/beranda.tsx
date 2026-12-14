@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
+import { signOut } from 'firebase/auth';
 
 import { ScreenContainer } from '../components/ScreenContainer';
 import { VehicleCard } from '../components/VehicleCard';
@@ -10,6 +11,8 @@ import { BookingCard } from '../components/BookingCard';
 import { ServiceCard } from '../components/ServiceCard';
 import { SERVICES } from '../constants/services';
 import { VEHICLE, UPCOMING_BOOKING, BOOKING_HISTORY } from '../constants/vehicle';
+import { auth } from '../lib/firebase';
+import { useAuth } from '../lib/AuthProvider';
 
 /**
  * Beranda — Halaman Utama (soal poin b, 20 pts).
@@ -19,7 +22,13 @@ import { VEHICLE, UPCOMING_BOOKING, BOOKING_HISTORY } from '../constants/vehicle
  * fitur produk — prototipe data statis, tidak ada backend.
  */
 export default function Beranda() {
+  const { user } = useAuth();
   const [punyaMobil, setPunyaMobil] = useState(true);
+
+  async function handleLogout() {
+    await signOut(auth);
+    // Stack.Protected di _layout.tsx otomatis mengarahkan balik ke /index.
+  }
 
   return (
     <ScreenContainer>
@@ -28,10 +37,22 @@ export default function Beranda() {
           <View className="flex-row items-center justify-between">
             <View>
               <Text className="text-label uppercase text-ink-muted">Selamat Datang</Text>
-              <Text className="font-display text-title text-ink">Budi Santoso</Text>
+              <Text className="font-display text-title text-ink">
+                {user?.displayName || user?.email || 'Pengguna'}
+              </Text>
             </View>
-            <View className="h-11 w-11 items-center justify-center rounded-pill bg-brand-tint">
-              <Ionicons name="notifications-outline" size={20} color="#FF7A45" />
+            <View className="flex-row items-center gap-2">
+              <View className="h-11 w-11 items-center justify-center rounded-pill bg-brand-tint">
+                <Ionicons name="notifications-outline" size={20} color="#FF7A45" />
+              </View>
+              <Pressable
+                onPress={handleLogout}
+                accessibilityRole="button"
+                accessibilityLabel="Keluar"
+                className="h-11 w-11 items-center justify-center rounded-pill bg-surface-sunken"
+              >
+                <Ionicons name="log-out-outline" size={20} color="#9A938E" />
+              </Pressable>
             </View>
           </View>
 
